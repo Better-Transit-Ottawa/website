@@ -15,6 +15,10 @@ interface ChangeData {
 }
 
 enum ServiceChange {
+  WinterMonday = "winter27Mon",
+  WinterFriday = "winter27Fri",
+  WinterSaturday = "winter27Sat",
+  WinterSunday = "winter27Sun",
   FallMonday = "fall26Mon",
   FallFriday = "fall26Fri",
   FallSaturday = "fall26Sat",
@@ -30,6 +34,22 @@ enum ServiceChange {
 }
 
 const serviceChanges = {
+  [ServiceChange.WinterMonday]: {
+    before: "2026-09-14",
+    after: "2027-01-04",
+  },
+  [ServiceChange.WinterFriday]: {
+    before: "2026-09-11",
+    after: "2027-01-08",
+  },
+  [ServiceChange.WinterSaturday]: {
+    before: "2026-09-12",
+    after: "2027-01-09",
+  },
+  [ServiceChange.WinterSunday]: {
+    before: "2026-09-13",
+    after: "2027-01-10",
+  },
   [ServiceChange.FallMonday]: {
     before: "2026-08-24",
     after: "2026-09-14",
@@ -81,6 +101,18 @@ const serviceChanges = {
 };
 
 const serviceChangeOptions = [{
+  value: ServiceChange.WinterMonday,
+  label: "Winter Monday"
+}, {
+  value: ServiceChange.WinterFriday,
+  label: "Winter Friday"
+}, {
+  value: ServiceChange.WinterSaturday,
+  label: "Winter Saturday"
+}, {
+  value: ServiceChange.WinterSunday,
+  label: "Winter Sunday"
+}, {
   value: ServiceChange.FallMonday,
   label: "Fall Monday"
 }, {
@@ -153,7 +185,7 @@ function getTripTableData(changeData: ChangeData): TripTableData[] {
     const rightTrip = changeData.after[afterIndex];
 
     const timeDiff = (leftTrip && rightTrip) ? timeStringDiff(leftTrip.scheduledStartTime, rightTrip.scheduledStartTime) : null;
-    if (timeDiff !== null && (timeDiff === 0 || Math.abs(timeDiff) < 12 * 60) && leftTrip.shapeId === rightTrip.shapeId.replace(/-1$/, "")) {
+    if (timeDiff !== null && (timeDiff === 0 || Math.abs(timeDiff) < 12 * 60)) {
       result.push({
         oldBlockId: leftTrip.blockId,
         oldTripId: leftTrip.tripId,
@@ -316,7 +348,7 @@ async function getChangeData(params: BlockDataRequest): Promise<ChangeData | nul
     routeId: params.routeId,
     date: dateStringToServiceDay(serviceChanges[params.serviceChange].before).toISOString()
   })}`), fetch(`${busTrackerServerUrl}/api/routeDetails?${new URLSearchParams({
-    routeId: params.routeId + "-1",
+    routeId: getAfterRouteId(params.serviceChange, params.routeId),
     date: dateStringToServiceDay(serviceChanges[params.serviceChange].after).toISOString()
   })}`)]);
 
@@ -736,4 +768,12 @@ function RouteTables({ route, direction, serviceChange, showTransseeLinks, showR
       }
     </div>
   );
+}
+
+function getAfterRouteId(serviceChange: ServiceChange, routeId: string): string {
+  if (serviceChange.startsWith("winter27")) {
+    return `${routeId}-376-1`
+  } else {
+    return `${routeId}-1`
+  }
 }
